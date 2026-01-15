@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain Notes</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="lib/katex.min.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1 class="header-title">Domain Notes</h1>
+      <div class="header-domain" id="currentDomain">—</div>
+    </header>
+    
+    <main class="notes-container" id="notesContainer">
+      <!-- Notes will be rendered here -->
+    </main>
+    
+    <footer class="footer">
+      <button class="footer-btn" id="indexButton">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+        </svg>
+        <span>All Notes</span>
+      </button>
+      <button class="footer-btn footer-btn-icon" id="footerSettingsBtn" title="Settings">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+      <button class="footer-btn footer-btn-icon" id="footerAboutBtn" title="About">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4M12 8h.01"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+  
+  <!-- Options Modal -->
+  <div class="modal-overlay" id="optionsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Note Options</h2>
+        <button class="modal-close" id="optionsModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="filtersInput">Show on domains (comma-separated)</label>
+          <textarea id="filtersInput" placeholder="example.com, github.com/myrepo"></textarea>
+          <p class="form-hint">Each filter matches the domain and all subdomains/paths. Add paths for specificity.</p>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="syncCheckbox">
+            <span>Sync this note across devices</span>
+          </label>
+        </div>
+        <div class="form-group" id="resetSizeGroup" style="display: none;">
+          <button class="btn btn-secondary btn-full" id="resetSizeBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            Reset Size
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="deleteNoteBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+          </svg>
+          Delete Note
+        </button>
+        <button class="btn btn-primary" id="saveOptionsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h2>Delete Note?</h2>
+        <button class="modal-close" id="deleteModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Index Modal -->
+  <div class="modal-overlay" id="indexModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2>All Notes</h2>
+        <div class="modal-header-actions">
+          <button class="modal-close" id="indexModalClose">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="search-container">
+        <input type="text" id="indexSearch" class="search-input" placeholder="Search notes...">
+      </div>
+      <div class="modal-body" id="indexContent">
+        <!-- Index content rendered here -->
+      </div>
+      <div class="modal-footer index-footer">
+        <div class="export-import-btns">
+          <button class="btn btn-secondary btn-sm" id="exportBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            Export
+          </button>
+          <button class="btn btn-secondary btn-sm" id="importBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            Import
+          </button>
+        </div>
+        <div class="storage-indicator">
+          <span class="storage-label">Synced:</span>
+          <div class="storage-bar">
+            <div class="storage-fill" id="storageFill"></div>
+          </div>
+          <span class="storage-text" id="storageText">0KB / 100KB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+  <!-- Note domain dropdown menu -->
+  <div class="index-note-dropdown" id="indexNoteDropdown"></div>
+
+  <!-- Image Lightbox -->
+  <div id="imageLightbox" class="lightbox">
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img src="" alt="Preview">
+  </div>
+  
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="modal-close" id="settingsModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Theme</label>
+          <div class="theme-options" id="themeOptions">
+            <button class="theme-btn" data-theme="dark" title="Dark">
+              <span class="theme-swatch theme-swatch-dark"></span>
+            </button>
+            <button class="theme-btn" data-theme="light" title="Light">
+              <span class="theme-swatch theme-swatch-light"></span>
+            </button>
+            <button class="theme-btn" data-theme="green" title="Green">
+              <span class="theme-swatch theme-swatch-green"></span>
+            </button>
+            <button class="theme-btn" data-theme="yellow" title="Yellow">
+              <span class="theme-swatch theme-swatch-yellow"></span>
+            </button>
+            <button class="theme-btn" data-theme="pink" title="Pink">
+              <span class="theme-swatch theme-swatch-pink"></span>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fontSelect">Font</label>
+          <select id="fontSelect" class="form-select">
+            <option value="system">System Default</option>
+            <option value="serif">Serif (Georgia)</option>
+            <option value="mono">Monospace</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sizeSelect">Text Size</label>
+          <select id="sizeSelect" class="form-select">
+            <option value="small">Small</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="defaultSyncCheckbox">
+            <span>Sync new notes by default</span>
+          </label>
+          <p class="form-hint">When enabled, new notes will automatically sync across devices (subject to storage limits).</p>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="renderCheckbox">
+            <span>Render Markdown/LaTeX</span>
+          </label>
+          <p class="form-hint">When enabled, notes display formatted text. Click to edit.</p>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="checkboxEmojiCheckbox">
+            <span class="emoji-toggle-label" id="emojiToggleLabel">Convert symbols to emoji</span>
+          </label>
+          <div class="emoji-key" id="emojiKey">
+            <div class="emoji-key-columns">
+              <div class="emoji-key-column">
+                <div class="emoji-key-item"><code>[ ]</code> → ☐</div>
+                <div class="emoji-key-item"><code>[x]</code> → ☑</div>
+                <div class="emoji-key-item"><code>[*]</code> → ⭐</div>
+                <div class="emoji-key-item"><code>[-]</code> → ✗</div>
+                <div class="emoji-key-item"><code>[b]</code> → · <code>[B]</code> → •</div>
+              </div>
+              <div class="emoji-key-column">
+                <div class="emoji-key-item"><code>[<]</code> → ←</div>
+                <div class="emoji-key-item"><code>[>]</code> → →</div>
+                <div class="emoji-key-item"><code>[^]</code> → ↑</div>
+                <div class="emoji-key-item"><code>[v]</code> → ↓</div>
+                <div class="emoji-key-item"><code>[!]</code> → ⚠</div>
+              </div>
+              <div class="emoji-key-column">
+                <div class="emoji-key-item"><code>[?]</code> → ❓</div>
+                <div class="emoji-key-item"><code>[:)]</code> → 😊</div>
+                <div class="emoji-key-item"><code>[:(]</code> → 😞</div>
+                <div class="emoji-key-item"><code>[ok]</code> → 👍</div>
+                <div class="emoji-key-item"><code>[no]</code> → 👎</div>
+              </div>
+              <div class="emoji-key-column">
+                <div class="emoji-key-item"><code>[inf]</code> → ∞</div>
+                <div class="emoji-key-item"><code>[deg]</code> → °</div>
+                <div class="emoji-key-item"><code>[tm]</code> → ™</div>
+                <div class="emoji-key-item"><code>[c]</code> → ©</div>
+                <div class="emoji-key-item"><code>[r]</code> → ®</div>
+              </div>
+              <div class="emoji-key-column">
+                <div class="emoji-key-item"><code>[date]</code> → <em>today</em></div>
+                <div class="emoji-key-item"><code>[time]</code> → <em>now</em></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="mathConversionCheckbox">
+            <span>Evaluate math expressions</span>
+          </label>
+          <p class="form-hint">Convert <code>[1+1]</code> → 2, <code>[2^3]</code> → 8, etc.</p>
+        </div>
+        <div class="form-group precision-setting" id="precisionGroup" style="display: none;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="decimalPrecisionCheckbox">
+            <span>Decimal precision:</span>
+          </label>
+          <input type="number" id="decimalPlacesInput" class="precision-input" min="0" max="10" value="2">
+        </div>
+        <div class="shortcuts-section">
+          <button class="shortcuts-toggle" id="shortcutsToggle">
+            <span>Keyboard Shortcuts</span>
+            <svg class="icon shortcuts-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="shortcuts-content" id="shortcutsContent">
+            <div class="shortcuts-columns">
+              <div class="shortcuts-column">
+                <h4>Markdown</h4>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>B</kbd> Bold</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>I</kbd> Italic</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>L</kbd> Link</div>
+                <a href="https://www.markdownguide.org/basic-syntax/" target="_blank" class="shortcuts-link">Markdown Guide</a>
+              </div>
+              <div class="shortcuts-column">
+                <h4>LaTeX</h4>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> Inline math</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> Block equation</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> Fraction</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> Square root</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> Summation</div>
+                <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> Integral</div>
+                <a href="https://katex.org/docs/supported.html" target="_blank" class="shortcuts-link">KaTeX Reference</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Options Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h2>Export Notes</h2>
+        <button class="modal-close" id="exportModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>What to export?</label>
+          <div class="export-options">
+            <button class="btn btn-secondary btn-full" id="exportAllBtn">All Notes</button>
+            <button class="btn btn-secondary btn-full" id="exportCurrentBtn">Current Domain Only</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Domain Confirmation Modal -->
+  <div class="modal-overlay" id="addDomainModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h2>Add Domain to Note?</h2>
+        <button class="modal-close" id="addDomainModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>You've navigated to <strong id="addDomainName"></strong>.</p>
+        <p>Would you like to add this domain to your note so it appears here too?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelAddDomainBtn">No Thanks</button>
+        <button class="btn btn-primary" id="confirmAddDomainBtn">Add Domain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>About Domain Notes</h2>
+        <button class="modal-close" id="aboutModalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body about-content">
+        <p class="about-tagline">Take notes that follow you across the web.</p>
+
+        <div class="about-section">
+          <h3>How It Works</h3>
+          <p>Domain Notes lets you create notes tied to specific websites. When you visit a domain, only the notes associated with that domain appear in the sidebar.</p>
+        </div>
+
+        <div class="about-section">
+          <h3>Quick Capture</h3>
+          <p>Drag and drop text from any web page directly into the sidebar to instantly create a new note. The note will be automatically associated with the current domain.</p>
+        </div>
+
+        <div class="about-section">
+          <h3>Getting Started</h3>
+          <ul>
+            <li>Click <strong>New Note</strong> to create a note for the current domain</li>
+            <li>Click a note's header to expand/collapse it</li>
+            <li>Shift-click to focus on a single note</li>
+            <li>Drag notes to reorder them</li>
+          </ul>
+        </div>
+
+        <div class="about-section">
+          <h3>Multi-Domain Notes</h3>
+          <p>Notes can appear on multiple domains. Use the <strong>Options</strong> menu on any note to edit its domain filters, or use the <strong>All Notes</strong> view to quickly add/remove the current domain from any note.</p>
+        </div>
+
+        <div class="about-section">
+          <h3>Formatting & Shortcuts</h3>
+          <p>Notes support Markdown and LaTeX formatting. Enable rendering in <strong>Settings</strong> to see formatted output.</p>
+          <p>Quick symbols: Type <code>[x]</code> for ☑, <code>[date]</code> for today's date, <code>[time]</code> for current time, arrows like <code>[>]</code>, and more. Enable math evaluation in Settings for <code>[1+1]</code> → 2. See the full list in Settings.</p>
+        </div>
+
+        <div class="about-section">
+          <h3>Sync & Backup</h3>
+          <p>Enable sync on individual notes to save them across devices (subject to Chrome's 100KB sync storage limit). Use <strong>Export</strong> in All Notes to back up your notes as JSON.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Third-party libraries (must load before modules) -->
+  <script src="lib/marked.min.js"></script>
+  <script src="lib/katex.min.js"></script>
+  <script src="lib/auto-render.min.js"></script>
+
+  <!-- Main application module -->
+  <script type="module" src="modules/index.js"></script>
+</body>
+</html>
